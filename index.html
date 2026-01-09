@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مدير مصاريف السوبر ماركت</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #2e7d32;
+            --secondary-color: #4caf50;
+            --bg-color: #f4f7f6;
+            --text-color: #333;
+            --white: #ffffff;
+            --danger: #e53935;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: var(--bg-color);
+            margin: 0;
+            padding: 20px;
+            color: var(--text-color);
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: var(--white);
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+            border-bottom: 2px solid var(--bg-color);
+            padding-bottom: 10px;
+        }
+
+        h1 { margin: 0; color: var(--primary-color); font-size: 1.5rem; }
+
+        /* Dashboard Card */
+        .total-card {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .total-card h2 { margin: 0; font-size: 1rem; opacity: 0.9; }
+        .total-card .amount { font-size: 2.5rem; font-weight: bold; margin: 10px 0; }
+
+        /* Form */
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        input {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-family: 'Cairo', sans-serif;
+            font-size: 1rem;
+        }
+
+        button.add-btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            width: 100%;
+        }
+
+        button.add-btn:hover { background-color: #1b5e20; }
+
+        /* Filters */
+        .filter-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 20px 0;
+        }
+
+        select {
+            padding: 8px;
+            border-radius: 6px;
+            border: 1px solid #ddd;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        /* Table */
+        .transactions-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .transaction-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .t-info { display: flex; flex-direction: column; }
+        .t-name { font-weight: bold; }
+        .t-date { font-size: 0.8rem; color: #777; }
+        .t-price { color: var(--primary-color); font-weight: bold; }
+        .delete-btn {
+            background: none;
+            border: none;
+            color: var(--danger);
+            cursor: pointer;
+            font-size: 1.2rem;
+            margin-right: 10px;
+        }
+
+        /* Calendar */
+        .calendar {
+            margin-top: 30px;
+            background: #fafafa;
+            padding: 10px;
+            border-radius: 10px;
+            border: 1px solid #eee;
+        }
+        .calendar-header { text-align: center; margin-bottom: 10px; font-weight: bold;}
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 5px;
+            text-align: center;
+        }
+        .day-name { font-size: 0.8rem; color: #777; font-weight: bold; }
+        .day {
+            padding: 8px;
+            border-radius: 5px;
+            font-size: 0.9rem;
+            background: white;
+            border: 1px solid #eee;
+        }
+        .day.active { background-color: var(--secondary-color); color: white; }
+        .day.today { border: 2px solid var(--primary-color); }
+        
+        /* Footer Credits */
+        footer.credits {
+            margin-top: 30px;
+            text-align: center;
+            font-size: 0.9rem;
+            color: #666;
+            border-top: 1px solid #eee;
+            padding-top: 15px;
+        }
+        
+        footer.credits .designer-name {
+            color: var(--primary-color);
+            font-weight: bold;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>🛒 سجل السوبر ماركت</h1>
+    </header>
+
+    <!-- بطاقة الإجمالي -->
+    <div class="total-card">
+        <h2>إجمالي المصاريف لشهر <span id="currentMonthName"></span></h2>
+        <div class="amount"><span id="totalAmount">0</span> ريال</div>
+    </div>
+
+    <!-- نموذج الإدخال -->
+    <div class="input-form">
+        <div class="input-group">
+            <input type="text" id="itemName" placeholder="اسم الغرض (مثلاً: حليب، أرز)">
+            <input type="number" id="itemPrice" placeholder="السعر" min="0" step="0.5">
+        </div>
+        <div class="input-group">
+            <input type="date" id="itemDate">
+        </div>
+        <button class="add-btn" onclick="addTransaction()">+ إضافة للقائمة</button>
+    </div>
+
+    <!-- الفلتر -->
+    <div class="filter-section">
+        <h3>سجل المشتريات</h3>
+        <input type="month" id="monthFilter" onchange="renderApp()">
+    </div>
+
+    <!-- القائمة -->
+    <ul class="transactions-list" id="list">
+        <!-- العناصر تظهر هنا -->
+    </ul>
+
+    <!-- التقويم -->
+    <div class="calendar">
+        <div class="calendar-header">التقويم</div>
+        <div class="calendar-grid" id="calendarGrid">
+            <!-- التقويم يظهر هنا -->
+        </div>
+    </div>
+
+    <!-- حقوق التصميم -->
+    <footer class="credits">
+        تصميم وتطوير: <span class="designer-name">أيمن الصاعدي</span>
+    </footer>
+</div>
+
+<script>
+    // تهيئة البيانات
+    let transactions = JSON.parse(localStorage.getItem('marketData')) || [];
+    
+    // تحديد تاريخ اليوم كافتراضي
+    document.getElementById('itemDate').valueAsDate = new Date();
+    document.getElementById('monthFilter').value = new Date().toISOString().slice(0, 7);
+
+    // دالة إضافة عملية جديدة
+    function addTransaction() {
+        const name = document.getElementById('itemName').value;
+        const price = parseFloat(document.getElementById('itemPrice').value);
+        const date = document.getElementById('itemDate').value;
+
+        if (name === '' || isNaN(price) || date === '') {
+            alert('الرجاء تعبئة جميع الحقول بشكل صحيح');
+            return;
+        }
+
+        const transaction = {
+            id: Date.now(),
+            name: name,
+            price: price,
+            date: date
+        };
+
+        transactions.push(transaction);
+        saveData();
+        renderApp();
+        
+        // تنظيف الحقول
+        document.getElementById('itemName').value = '';
+        document.getElementById('itemPrice').value = '';
+    }
+
+    // دالة حذف عملية
+    function removeTransaction(id) {
+        if(confirm('هل أنت متأكد من حذف هذا العنصر؟')) {
+            transactions = transactions.filter(t => t.id !== id);
+            saveData();
+            renderApp();
+        }
+    }
+
+    // حفظ البيانات في المتصفح
+    function saveData() {
+        localStorage.setItem('marketData', JSON.stringify(transactions));
+    }
+
+    // تحديث العرض (الجدول، الإجمالي، التقويم)
+    function renderApp() {
+        const list = document.getElementById('list');
+        const totalAmountEl = document.getElementById('totalAmount');
+        const selectedMonth = document.getElementById('monthFilter').value; // YYYY-MM
+        
+        list.innerHTML = '';
+        let total = 0;
+        
+        // فرز وترتيب البيانات حسب الشهر المحدد
+        const filteredTransactions = transactions.filter(t => t.date.startsWith(selectedMonth));
+        filteredTransactions.sort((a, b) => new Date(b.date) - new Date(a.date)); // الأحدث أولاً
+
+        // عرض القائمة
+        filteredTransactions.forEach(t => {
+            total += t.price;
+            const item = document.createElement('li');
+            item.classList.add('transaction-item');
+            item.innerHTML = `
+                <div class="t-info">
+                    <span class="t-name">${t.name}</span>
+                    <span class="t-date">${t.date}</span>
+                </div>
+                <div style="display:flex; align-items:center;">
+                    <span class="t-price">${t.price} ريال</span>
+                    <button class="delete-btn" onclick="removeTransaction(${t.id})">×</button>
+                </div>
+            `;
+            list.appendChild(item);
+        });
+
+        // تحديث الإجمالي واسم الشهر
+        totalAmountEl.innerText = total.toFixed(2);
+        const dateObj = new Date(selectedMonth + "-01");
+        document.getElementById('currentMonthName').innerText = dateObj.toLocaleDateString('ar-SA', { month: 'long', year: 'numeric' });
+
+        renderCalendar(selectedMonth, filteredTransactions);
+    }
+
+    // دالة رسم التقويم
+    function renderCalendar(monthStr, monthTransactions) {
+        const grid = document.getElementById('calendarGrid');
+        grid.innerHTML = '';
+        
+        const days = ['أحد', 'إثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'];
+        days.forEach(d => grid.innerHTML += `<div class="day-name">${d}</div>`);
+
+        const [year, month] = monthStr.split('-');
+        const firstDay = new Date(year, month - 1, 1).getDay();
+        const daysInMonth = new Date(year, month, 0).getDate();
+
+        // أيام فارغة قبل بداية الشهر
+        for (let i = 0; i < firstDay; i++) {
+            grid.innerHTML += `<div></div>`;
+        }
+
+        // أيام الشهر
+        for (let i = 1; i <= daysInMonth; i++) {
+            const dayDiv = document.createElement('div');
+            dayDiv.classList.add('day');
+            dayDiv.innerText = i;
+            
+            // التحقق من وجود مصاريف في هذا اليوم
+            const currentDateStr = `${year}-${month}-${String(i).padStart(2, '0')}`;
+            const hasExpense = monthTransactions.some(t => t.date === currentDateStr);
+            
+            if (hasExpense) {
+                dayDiv.classList.add('active');
+                dayDiv.title = "يوجد مشتريات";
+            }
+            
+            // تحديد اليوم الحالي
+            const today = new Date();
+            if (today.getDate() == i && (today.getMonth() + 1) == month && today.getFullYear() == year) {
+                dayDiv.classList.add('today');
+            }
+
+            grid.appendChild(dayDiv);
+        }
+    }
+
+    // تشغيل التطبيق عند التحميل
+    renderApp();
+</script>
+
+</body>
+</html>
